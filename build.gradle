@@ -1,0 +1,87 @@
+buildscript {
+    repositories {
+        maven { url = 'https://maven.fabricmc.net/' }
+        mavenCentral()
+        gradlePluginPortal()
+    }
+    dependencies { classpath 'net.fabricmc:fabric-loom:1.15.5' }
+}
+
+def filming = project.hasProperty('film')
+def modern = mc.startsWith('26.')
+apply plugin: modern ? 'net.fabricmc.fabric-loom' : 'net.fabricmc.fabric-loom-remap'
+group = 'dev.huicat'
+version = "${modVersion}+mc${mc}"
+layout.buildDirectory = file(filming ? "build/film" : "build/${mc}")
+
+repositories {
+    maven {
+        url = 'https://maven.terraformersmc.com/releases/'
+        content { includeGroup 'com.terraformersmc' }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${mc}"
+    if (!modern) mappings loom.officialMojangMappings()
+    add(modern ? 'implementation' : 'modImplementation', 'net.fabricmc:fabric-loader:0.18.4')
+    add(modern ? 'compileOnly' : 'modCompileOnly', "com.terraformersmc:modmenu:${modern ? '18.0.2' : '11.0.4'}") {
+        transitive = false
+    }
+}
+java.toolchain.languageVersion = JavaLanguageVersion.of(modern ? 25 : 21)
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+processResources {
+    inputs.property "filming", filming
+    inputs.property "version", project.version
+    filesMatching('fabric.mod.json') {
+        if (filming) filter { it.replace('"farbound.mixins.json"', '"farbound.mixins.json", "farbound-film.mixins.json"') }
+        expand(version: project.version, minecraft: mc, java: modern ? 25 : 21)
+    }
+}
+
+jar {
+    exclude 'dev/huicat/farbound/Film*.class', 'dev/huicat/farbound/Recorder.class',
+            'dev/huicat/farbound/film/**', 'farbound-film.mixins.json'
+}
+
+if (filming) {
+    assert mc == '1.21.1'
+    tasks.jar.enabled = false
+    if (file('build/compat/sodium.jar').exists()) {
+        dependencies {
+            modLocalRuntime 'net.fabricmc.fabric-api:fabric-api:0.116.5+1.21.1'
+            modLocalRuntime files('build/compat/sodium.jar')
+        }
+    }
+    sourceSets.main.java.srcDir 'src/film/java'
+    sourceSets.main.resources.srcDir 'src/film/resources'
+    loom.runs.client {
+        vmArg '-Dfab.film=' + project.property('film')
+        programArgs '--width', '960', '--height', '540', '--username', 'Walker'
+    }
+}
+
+// 映射名称和绘制接口在小版本间变化。将适配限制在几个调用点，逐版本交给 javac 和 Loom 处理。
+def patch = modern ? 12 : (mc.tokenize('.').size() == 2 ? 0 : mc.tokenize('.')[2].toInteger())
+def adaptClient = tasks.register('adaptClient', Sync) {
+    inputs.property('target', mc)
+    from 'src/compat/java'
+    into layout.buildDirectory.dir('generated/sources/compat')
+    filter { line ->
+        if (patch < 9) line = line.replace('KeyMapping.Category.MISC', 'KeyMapping.CATEGORY_MISC')
+        if (patch < 2) line = line.replace('getDeltaTracker()', 'getTimer()')
+        if (patch < 5) line = line.replace('new DynamicTexture(() -> "Farbound title", image)', 'new DynamicTexture(image)')
+        if (patch < 2) line = line.replace('image.setPixel(x,y,argb)', 'image.setPixelRGBA(x,y,net.minecraft.util.FastColor.ABGR32.fromArgb32(argb))')
+        if (patch >= 11) line = line.replace('ResourceLocation','Identifier').replace('.location()', '.identifier()')
+        if (modern) line = line.replace('"setup"', '"alignWithEntity"').replace('GuiGraphics','GuiGraphicsExtractor')
+                          .replace('"render"', '"extractRenderState"').replace('"renderHotbar', '"extractHotbar')
+                          .replace('"renderCrosshair','"extractCrosshair')
+        if (patch >= 2 && line.contains('// old')) return null
+        if (patch < 2 && line.contains('// new')) return null
+        if (patch >= 6) line = line.replace('RenderType::guiTextured', 'RenderPipelines.GUI_TEXTURED')
+                                     .replace('import net.minecraft.client.renderer.RenderType;', 'import net.minecraft.client.renderer.RenderPipelines;')
+        return line
+    }
+}
+sourceSets.main.java.srcDir(adaptClient)

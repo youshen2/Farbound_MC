@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.huicat.farbound.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["ClientMixin", "ControlsMixin", "LanguageMixin", "CameraMixin", "GuiMixin", "HandMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

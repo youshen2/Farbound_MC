@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.huicat.farbound.film",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["Walkthrough"],
+  "injectors": { "defaultRequire": 1 }
+}

@@ -1,0 +1,15 @@
+{
+  "key.farbound.settings": "打开远境设置",
+  "farbound.settings.title": "远境设置",
+  "farbound.settings.enabled": "启用远境",
+  "farbound.settings.villages": "村庄大字",
+  "farbound.settings.terrain": "群系大字",
+  "farbound.settings.camera": "拉远镜头",
+  "farbound.settings.hideHotbar": "隐藏快捷栏和准星",
+  "farbound.settings.cooldown": "冷却时间（0–3600 秒）",
+  "farbound.settings.reset": "恢复默认",
+  "farbound.settings.save": "保存",
+  "farbound.settings.invalid": "请输入 0 到 3600 之间的整数",
+  "farbound.settings.error": "无法保存，请检查配置文件写入权限",
+  "farbound.settings.font": "地名字体  HarmonyOS Sans SC Black"
+}

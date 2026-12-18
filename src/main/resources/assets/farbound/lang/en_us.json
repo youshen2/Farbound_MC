@@ -1,0 +1,15 @@
+{
+  "key.farbound.settings": "Open Farbound Settings",
+  "farbound.settings.title": "Farbound Settings",
+  "farbound.settings.enabled": "Enable Farbound",
+  "farbound.settings.villages": "Village titles",
+  "farbound.settings.terrain": "Biome titles",
+  "farbound.settings.camera": "Camera pullback",
+  "farbound.settings.hideHotbar": "Hide hotbar & crosshair",
+  "farbound.settings.cooldown": "Cooldown (0–3600 s)",
+  "farbound.settings.reset": "Reset defaults",
+  "farbound.settings.save": "Save",
+  "farbound.settings.invalid": "Enter a whole number from 0 to 3600",
+  "farbound.settings.error": "Could not write to farbound.properties",
+  "farbound.settings.font": "Title font  HarmonyOS Sans SC Black"
+}

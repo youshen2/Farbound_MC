@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "farbound",
+  "version": "${version}",
+  "name": "远境 · Farbound",
+  "description": "当你走近村庄、第一次踏入新的生物群系时，进行终末地同款雷霆大字的显示。",
+  "authors": ["洛汐聚合体"],
+  "contact": {
+    "sources": "https://github.com/youshen2/Farbound_MC"
+  },
+  "environment": "client",
+  "entrypoints": {
+    "modmenu": ["dev.huicat.farbound.FarboundModMenu"]
+  },
+  "mixins": ["farbound.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.18.4",
+    "minecraft": "=${minecraft}",
+    "java": ">=${java}"
+  }
+}
